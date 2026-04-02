@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>ZAINZZ — Premium Files Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red: #ff1a1a;
+            --red-dim: #cc0000;
+            --red-dark: #660000;
+            --red-glow: rgba(255, 26, 26, 0.4);
+            --bg: #050000;
+            --bg2: #0d0202;
+            --bg3: #110303;
+            --surface: rgba(255,26,26,0.05);
+            --surface2: rgba(255,26,26,0.1);
+            --mono: 'Share Tech Mono', monospace;
+            --display: 'Orbitron', sans-serif;
+            --body: 'Rajdhani', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--body);
+            background: var(--bg);
+            color: #e8d0d0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        ::selection { background: var(--red); color: #000; }
+
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0,0,0,0.15) 2px,
+                rgba(0,0,0,0.15) 4px
+            );
+            animation: scanlines-move 8s linear infinite;
+        }
+
+        @keyframes scanlines-move {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100px; }
+        }
+
+        .noise {
+            position: fixed;
+            inset: -50%;
+            width: 200%;
+            height: 200%;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            animation: noise-move 0.5s steps(2) infinite;
+        }
+
+        @keyframes noise-move {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(-2%, -1%); }
+            50% { transform: translate(1%, 2%); }
+            75% { transform: translate(-1%, 1%); }
+            100% { transform: translate(2%, -2%); }
+        }
+
+        .grid-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(255,26,26,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,26,26,0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .vignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.85) 100%);
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 24px 16px 100px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 0 32px;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(ellipse, rgba(255,26,26,0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .logo-wrap {
+            position: relative;
+            display: inline-block;
+        }
+
+        .logo {
+            font-family: var(--display);
+            font-size: clamp(36px, 10vw, 52px);
+            font-weight: 900;
+            letter-spacing: 6px;
+            color: var(--red);
+            text-shadow:
+                0 0 10px var(--red),
+                0 0 30px rgba(255,26,26,0.6),
+                0 0 80px rgba(255,26,26,0.3);
+            animation: pulse-glow 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                text-shadow: 0 0 10px var(--red), 0 0 30px rgba(255,26,26,0.6), 0 0 80px rgba(255,26,26,0.3);
+            }
+            50% {
+                text-shadow: 0 0 15px var(--red), 0 0 50px rgba(255,26,26,0.8), 0 0 120px rgba(255,26,26,0.5);
+            }
+        }
+
+        .logo-line {
+            display: block;
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 8px;
+            color: rgba(255,26,26,0.5);
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .badges {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            font-family: var(--mono);
+            font-size: 10px;
+            padding: 5px 12px;
+            border: 1px solid rgba(255,26,26,0.3);
+            border-radius: 0;
+            color: rgba(255,26,26,0.7);
+            letter-spacing: 2px;
+            clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+            background: rgba(255,26,26,0.06);
+        }
+
+        .trust-bar {
+            font-family: var(--mono);
+            font-size: 11px;
+            border: 1px solid rgba(255,26,26,0.25);
+            border-left: 3px solid var(--red);
+            padding: 12px 16px;
+            color: rgba(255,200,200,0.7);
+            letter-spacing: 1px;
+            margin-bottom: 28px;
+            background: rgba(255,26,26,0.04);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .trust-bar::before {
+            content: '//';
+            color: var(--red);
+            margin-right: 10px;
+        }
+
+        .trust-bar .ticker {
+            display: inline-block;
+            animation: ticker 20s linear infinite;
+            white-space: nowrap;
+        }
+
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2px;
+            margin-bottom: 24px;
+            background: rgba(255,26,26,0.1);
+            padding: 2px;
+            border: 1px solid rgba(255,26,26,0.15);
+        }
+
+        .tab {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-align: center;
+            padding: 10px 4px;
+            cursor: pointer;
+            color: rgba(255,26,26,0.5);
+            transition: all 0.2s;
+            text-transform: uppercase;
+            border: 1px solid transparent;
+        }
+
+        .tab:hover { color: var(--red); background: rgba(255,26,26,0.08); }
+
+        .tab.active {
+            background: var(--red);
+            color: #000;
+            font-weight: bold;
+            text-shadow: none;
+        }
+
+        .section-label {
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 4px;
+            color: rgba(255,26,26,0.4);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(255,26,26,0.3), transparent);
+        }
+
+        .products { display: flex; flex-direction: column; gap: 2px; }
+
+        .product-card {
+            background: var(--bg2);
+            border: 1px solid rgba(255,26,26,0.15);
+            border-left: 2px solid rgba(255,26,26,0.4);
+            padding: 18px 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            animation: card-in 0.4s ease both;
+        }
+
+        .product-card:nth-child(1) { animation-delay: 0.05s; }
+        .product-card:nth-child(2) { animation-delay: 0.1s; }
+        .product-card:nth-child(3) { animation-delay: 0.15s; }
+        .product-card:nth-child(4) { animation-delay: 0.2s; }
+        .product-card:nth-child(5) { animation-delay: 0.25s; }
+        .product-card:nth-child(6) { animation-delay: 0.3s; }
+        .product-card:nth-child(7) { animation-delay: 0.35s; }
+
+        @keyframes card-in {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, rgba(255,26,26,0.04) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .product-card::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 0; height: 0;
+            border-style: solid;
+            border-width: 0 20px 20px 0;
+            border-color: transparent rgba(255,26,26,0.3) transparent transparent;
+        }
+
+        .product-card:hover {
+            border-left-color: var(--red);
+            border-color: rgba(255,26,26,0.4);
+            background: var(--bg3);
+            box-shadow: 0 0 30px rgba(255,26,26,0.1), inset 0 0 30px rgba(255,26,26,0.03);
+            transform: translateX(3px);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .product-name {
+            font-family: var(--display);
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 1px;
+            text-shadow: 0 0 20px rgba(255,26,26,0.4);
+        }
+
+        .product-badge {
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 2px;
+            padding: 3px 8px;
+            border: 1px solid;
+            clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+        }
+
+        .badge-popular { color: #ff1a1a; border-color: #ff1a1a; background: rgba(255,26,26,0.1); }
+        .badge-premium { color: #ffaa44; border-color: #ffaa44; background: rgba(255,170,68,0.1); }
+        .badge-advanced { color: #44aaff; border-color: #44aaff; background: rgba(68,170,255,0.1); }
+        .badge-special { color: #ff44ff; border-color: #ff44ff; background: rgba(255,68,255,0.1); }
+        .badge-default { color: rgba(255,255,255,0.4); border-color: rgba(255,255,255,0.2); }
+
+        .product-desc {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: rgba(255,180,180,0.5);
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .card-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .meta-tag {
+            font-family: var(--mono);
+            font-size: 10px;
+            padding: 3px 8px;
+            background: rgba(255,26,26,0.08);
+            border: 1px solid rgba(255,26,26,0.15);
+            color: rgba(255,26,26,0.6);
+            letter-spacing: 1px;
+        }
+
+        .card-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .price-wrap {}
+
+        .price-label {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: rgba(255,26,26,0.4);
+            letter-spacing: 2px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .price {
+            font-family: var(--display);
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--red);
+            text-shadow: 0 0 15px rgba(255,26,26,0.5);
+            letter-spacing: 1px;
+        }
+
+        .stock-dot {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: #00ff88;
+            text-shadow: 0 0 8px rgba(0,255,136,0.6);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stock-dot::before {
+            content: '';
+            width: 6px; height: 6px;
+            background: #00ff88;
+            border-radius: 50%;
+            display: block;
+            animation: blink 2s ease-in-out infinite;
+            box-shadow: 0 0 8px rgba(0,255,136,0.8);
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .btn-order {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 2px;
+            padding: 11px 20px;
+            background: transparent;
+            border: 1px solid var(--red);
+            color: var(--red);
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-order::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--red);
+            transform: translateX(-100%);
+            transition: transform 0.2s;
+            z-index: 0;
+        }
+
+        .btn-order:hover::before { transform: translateX(0); }
+        .btn-order:hover { color: #000; }
+        .btn-order span { position: relative; z-index: 1; }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            font-family: var(--mono);
+            color: rgba(255,26,26,0.3);
+            font-size: 12px;
+            letter-spacing: 3px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.open { display: flex; }
+
+        .modal-box {
+            background: var(--bg);
+            border: 1px solid rgba(255,26,26,0.4);
+            border-top: 2px solid var(--red);
+            width: 90%;
+            max-width: 360px;
+            padding: 28px 24px;
+            position: relative;
+            animation: modal-in 0.3s ease;
+        }
+
+        @keyframes modal-in {
+            from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,26,26,0.01) 2px, rgba(255,26,26,0.01) 4px);
+            pointer-events: none;
+        }
+
+        .modal-title {
+            font-family: var(--display);
+            font-size: 14px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: var(--red);
+            text-shadow: 0 0 20px rgba(255,26,26,0.6);
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .modal-subtitle {
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 3px;
+            color: rgba(255,26,26,0.4);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .qr-wrap {
+            background: #fff;
+            border-radius: 0;
+            padding: 12px;
+            width: 220px;
+            height: 220px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid rgba(255,26,26,0.3);
+            box-shadow: 0 0 40px rgba(255,26,26,0.2);
+            position: relative;
+        }
+
+        .qr-wrap::before, .qr-wrap::after {
+            content: '';
+            position: absolute;
+            width: 20px; height: 20px;
+            border-color: var(--red);
+            border-style: solid;
+        }
+
+        .qr-wrap::before { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+        .qr-wrap::after { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
+
+        .qr-wrap img { width: 100%; height: 100%; object-fit: contain; }
+
+        .payment-steps {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: rgba(255,200,200,0.5);
+            line-height: 2;
+            margin-bottom: 18px;
+            border-left: 1px solid rgba(255,26,26,0.2);
+            padding-left: 12px;
+            letter-spacing: 1px;
+        }
+
+        .payment-steps .step {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+
+        .step-num {
+            color: rgba(255,26,26,0.6);
+            flex-shrink: 0;
+        }
+
+        .btn-wa {
+            width: 100%;
+            font-family: var(--mono);
+            font-size: 12px;
+            letter-spacing: 2px;
+            padding: 13px;
+            background: var(--red);
+            border: none;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+            margin-bottom: 8px;
+        }
+
+        .btn-wa:hover {
+            background: #ff4444;
+            box-shadow: 0 0 30px rgba(255,26,26,0.5);
+        }
+
+        .btn-close {
+            width: 100%;
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 3px;
+            padding: 10px;
+            background: transparent;
+            border: 1px solid rgba(255,26,26,0.2);
+            color: rgba(255,26,26,0.4);
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .btn-close:hover { border-color: rgba(255,26,26,0.5); color: rgba(255,26,26,0.7); }
+
+        .wa-float {
+            position: fixed;
+            bottom: 24px;
+            right: 20px;
+            z-index: 500;
+            background: var(--red);
+            border: none;
+            padding: 14px 22px;
+            cursor: pointer;
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: #000;
+            font-weight: bold;
+            clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+            transition: all 0.2s;
+            animation: float-pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes float-pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(255,26,26,0.4); }
+            50% { box-shadow: 0 0 40px rgba(255,26,26,0.7); }
+        }
+
+        .wa-float:hover {
+            background: #ff4444;
+            transform: scale(1.05);
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,26,26,0.3), transparent);
+            margin: 28px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 3px;
+            color: rgba(255,26,26,0.2);
+            text-transform: uppercase;
+        }
+
+        .glitch {
+            position: relative;
+            display: inline-block;
+        }
+
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+        }
+
+        .glitch::before {
+            color: #ff0000;
+            animation: glitch1 4s infinite;
+            clip-path: polygon(0 30%, 100% 30%, 100% 50%, 0 50%);
+        }
+
+        .glitch::after {
+            color: #00ffff;
+            animation: glitch2 4s infinite;
+            clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+            opacity: 0.4;
+        }
+
+        @keyframes glitch1 {
+            0%, 90%, 100% { transform: translateX(0); opacity: 0; }
+            92% { transform: translateX(-3px); opacity: 0.8; }
+            94% { transform: translateX(2px); opacity: 0.8; }
+            96% { transform: translateX(-1px); opacity: 0.8; }
+            98% { transform: translateX(0); opacity: 0; }
+        }
+
+        @keyframes glitch2 {
+            0%, 90%, 100% { transform: translateX(0); opacity: 0; }
+            93% { transform: translateX(3px); opacity: 0.5; }
+            95% { transform: translateX(-2px); opacity: 0.5; }
+            97% { transform: translateX(1px); opacity: 0.5; }
+            99% { transform: translateX(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="scanlines"></div>
+    <div class="noise"></div>
+    <div class="grid-bg"></div>
+    <div class="vignette"></div>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo-wrap">
+                <div class="logo glitch" data-text="ZAINZZ STORE">ZAINZZ</div>
+                <span class="logo-line">// PREMIUM FILES STORE //</span>
+            </div>
+            <div class="badges">
+                <div class="badge">TRUSTED</div>
+                <div class="badge">FAST RESPON</div>
+                <div class="badge">24/7 SUPPORT</div>
+            </div>
+        </div>
+
+        <div class="trust-bar">
+            <span class="ticker">
+                FILE PREMIUM · ANTI-BAN · SEMUA DEVICE · INSTALASI DIBANTU GRATIS ·&nbsp;&nbsp;&nbsp;&nbsp;
+                FILE PREMIUM · ANTI-BAN · SEMUA DEVICE · INSTALASI DIBANTU GRATIS ·&nbsp;&nbsp;&nbsp;&nbsp;
+            </span>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" data-platform="all">ALL</div>
+            <div class="tab" data-platform="android">DROID</div>
+            <div class="tab" data-platform="iphone">iOS</div>
+            <div class="tab" data-platform="pc">PC</div>
+        </div>
+
+        <div class="section-label">PRODUCT LIST</div>
+
+        <div class="products" id="products"></div>
+
+        <div class="divider"></div>
+
+        <footer>© 2026 ZAINZZ STORE · PREMIUM FILE SELLER · EST. 2026</footer>
+    </div>
+
+    <button class="wa-float" id="waFloatBtn">[ CHAT ADMIN ]</button>
+
+    <div class="modal" id="qrisModal">
+        <div class="modal-box">
+            <div class="modal-title">PAYMENT GATEWAY</div>
+            <div class="modal-subtitle">// SCAN QRIS TO CONTINUE //</div>
+            <div class="qr-wrap">
+                <img id="qrisImg" src="https://i.postimg.cc/Y0DS5MG2/IMG-20260402-WA0143.jpg" alt="QRIS" onerror="this.parentElement.innerHTML='<div style=\'font-family:monospace;color:#cc0000;font-size:11px;text-align:center;padding:10px\'>QR CODE<br>TIDAK TERSEDIA</div>'">
+            </div>
+            <div class="payment-steps">
+                <div class="step"><span class="step-num">01.</span><span>Scan QRIS dengan app pembayaran</span></div>
+                <div class="step"><span class="step-num">02.</span><span>Pastikan nominal sesuai harga</span></div>
+                <div class="step"><span class="step-num">03.</span><span>Lakukan pembayaran</span></div>
+                <div class="step"><span class="step-num">04.</span><span>Screenshot bukti transfer</span></div>
+                <div class="step"><span class="step-num">05.</span><span>Kirim bukti via WhatsApp</span></div>
+            </div>
+            <button class="btn-wa" id="sendWaBtn">[ KIRIM BUKTI BAYAR ]</button>
+            <button class="btn-close" onclick="closeModal()">[ TUTUP ]</button>
+        </div>
+    </div>
+
+    <script>
+        const WA_NUMBER = "6289677490983";
+
+        const products = [
+            { name: "DRAG HEAD 38%", price: 35000, platform: "android", badge: "ENTRY", badgeClass: "badge-default", desc: "// premium files · android ready", stock: true },
+            { name: "DRAG DIKIT HS 55%", price: 50000, platform: "android", badge: "POPULAR", badgeClass: "badge-popular", desc: "// best seller · top rated", stock: true },
+            { name: "DRAG DIKIT HS 78%", price: 100000, platform: "android", badge: "ADVANCED", badgeClass: "badge-advanced", desc: "// advanced level · full feature", stock: true },
+            { name: "DRAG DIKIT HS 89%", price: 150000, platform: "android", badge: "PRO", badgeClass: "badge-popular", desc: "// pro version · hot item", stock: true },
+            { name: "DRAG DIKIT HS 98%", price: 180000, platform: "android", badge: "PREMIUM", badgeClass: "badge-premium", desc: "// highest tier · max performa", stock: true },
+            { name: "BADAN HS SPECIAL", price: 90000, platform: "android", badge: "SPECIAL", badgeClass: "badge-special", desc: "// special edition · limited", stock: true },
+            { name: "INJECTOR MOD MENU PREMANEN", price: 45000, platform: "android", badge: "ULTIMATE", badgeClass: "badge-premium", desc: "// permanent injector · full mod", stock: true }
+        ];
+
+        let currentPlatform = "all";
+        let selectedProduct = null;
+
+        function renderProducts() {
+            const container = document.getElementById('products');
+            let filtered = currentPlatform === "all" ? products : products.filter(p => p.platform === currentPlatform);
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state">// NO PRODUCTS FOUND //</div>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(p => `
+                <div class="product-card">
+                    <div class="card-top">
+                        <div class="product-name">${p.name}</div>
+                        <div class="product-badge ${p.badgeClass}">${p.badge}</div>
+                    </div>
+                    <div class="product-desc">${p.desc}</div>
+                    <div class="card-meta">
+                        <span class="meta-tag">${p.platform.toUpperCase()}</span>
+                        <span class="meta-tag">ANTI-BAN</span>
+                    </div>
+                    <div class="card-bottom">
+                        <div class="price-wrap">
+                            <span class="price-label">// HARGA</span>
+                            <div class="price">Rp ${p.price.toLocaleString('id-ID')}</div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+                            <div class="stock-dot">AVAILABLE</div>
+                            <button class="btn-order" onclick="openQRIS('${p.name}', ${p.price})"><span>[ ORDER ]</span></button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openQRIS(name, price) {
+            selectedProduct = { name, price };
+            document.getElementById('qrisModal').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('qrisModal').classList.remove('open');
+            selectedProduct = null;
+        }
+
+        document.getElementById('sendWaBtn').addEventListener('click', function () {
+            if (!selectedProduct) return;
+            const msg = `Halo ZAINZZ!\n\nOrder:\nProduk: ${selectedProduct.name}\nHarga: Rp ${selectedProduct.price.toLocaleString('id-ID')}\n\nSudah bayar, ini bukti transfernya.`;
+            window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+        });
+
+        document.getElementById('waFloatBtn').addEventListener('click', function () {
+            window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Halo ZAINZZ! Saya mau tanya soal produk premiumnya.')}`, '_blank');
+        });
+
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function () {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                currentPlatform = this.dataset.platform;
+                renderProducts();
+            });
+        });
+
+        document.getElementById('qrisModal').addEventListener('click', function (e) {
+            if (e.target === this) closeModal();
+        });
+
+        renderProducts();
+    </script>
+</body>
+</html>
